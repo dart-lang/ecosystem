@@ -1,5 +1,9 @@
 ## 0.13.2-wip
 
+- Accept an empty `check`, `warn_on` or `fail_on` list in `bin/health.dart`,
+  which `health.yaml` passes for an empty input such as `warn_on: ""`,
+  instead of failing with `"" is not an allowed value`
+  ([#303](https://github.com/dart-lang/ecosystem/issues/303)).
 - Only require changelog entries in the `changelog` health check when public API
   changes are detected by `dart_apitool` (`#457`).
 - Bump `dart_apitool` so the `breaking` check handles Dart 3.13 shorthand
