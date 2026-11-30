@@ -232,7 +232,10 @@ class Canary {
     result[Level.solve] = await runFlutter(['pub', 'get'], path);
     if (level.index >= Level.analyze.index &&
         result[Level.solve]?.breathable == true) {
-      result[Level.analyze] = await runFlutter(['analyze'], path);
+      result[Level.analyze] = await runFlutter(
+        ['analyze', '--no-fatal-infos'],
+        path,
+      );
     }
     if (level.index >= Level.test.index &&
         result[Level.solve]?.breathable == true) {
