@@ -49,6 +49,20 @@ void main(List<String> arguments) async {
       return;
     }
 
+    if (Platform.environment['FIREHOSE_DEPRECATION_WARNED'] != '1') {
+      const message = 'dart-lang/ecosystem/.github/workflows/publish.yaml and '
+          'the `firehose` CLI are deprecated. Migrate PR validation to the '
+          "'publish' check in dart-lang/ecosystem/.github/workflows/health.yaml "
+          'and tag-triggered publishing to '
+          'dart-lang/setup-dart/.github/workflows/publish.yml '
+          '(see https://github.com/dart-lang/ecosystem/tree/main/pkgs/firehose#publishing).';
+      if (github.inGithubContext) {
+        print('::warning title=Deprecated workflow::$message');
+      } else {
+        stderr.writeln('Warning: $message');
+      }
+    }
+
     final firehose = Firehose(
       Directory.current,
       useFlutter,
