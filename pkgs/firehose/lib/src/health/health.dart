@@ -22,7 +22,7 @@ import 'license.dart';
 
 /// To allow easier searching for the package name
 // ignore: constant_identifier_names
-const dart_apitoolHash = 'db23303c3df7e306ebc42adee57e55e42453eaf6';
+const dart_apitoolHash = '817f034367c1343fc25b45ee9ef3e75031fcee9a';
 
 /// To allow easier searching for the package name
 // ignore: constant_identifier_names
