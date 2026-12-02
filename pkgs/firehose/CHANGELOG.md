@@ -1,5 +1,7 @@
 ## 0.13.2-wip
 
+- Only require changelog entries in the `changelog` health check when public API
+  changes are detected by `dart_apitool` (`#457`).
 - Bump `dart_apitool` so the `breaking` check handles Dart 3.13 shorthand
   factory constructors.
 - Resolve `dartExecutable` in `Health` via `package:cli_util` (`^0.6.0`) instead of shelling out to `which -a dart`.
