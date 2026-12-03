@@ -11,7 +11,9 @@ import 'package:firehose/src/health/health.dart';
 import 'package:firehose/src/local_github_api.dart';
 
 void main(List<String> arguments) async {
-  final checkTypes = Check.values.map((c) => c.displayName);
+  // The workflow passes an empty input, such as `warn_on: ""`, as an empty
+  // value, which means no checks.
+  final checkTypes = ['', ...Check.values.map((c) => c.displayName)];
   final argParser = ArgParser()
     ..addFlag(
       'help',
@@ -91,11 +93,11 @@ void main(List<String> arguments) async {
     print(argParser.usage);
     return;
   }
-  final checkStrings = parsedArgs.multiOption('check');
+  final checkStrings = parsedArgs.listNonEmpty('check');
   final checks = checkStrings.map(
       (checkStr) => Check.values.firstWhere((c) => c.displayName == checkStr));
-  final warnOn = parsedArgs.multiOption('warn_on');
-  final failOn = parsedArgs.multiOption('fail_on');
+  final warnOn = parsedArgs.listNonEmpty('warn_on');
+  final failOn = parsedArgs.listNonEmpty('fail_on');
   final flutterPackages = parsedArgs.listNonEmpty('flutter_packages');
   final ignorePackages = parsedArgs.listNonEmpty('ignore_packages');
   final ignoredFor = Map.fromEntries(Check.values
