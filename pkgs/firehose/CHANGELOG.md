@@ -1,5 +1,6 @@
 ## 0.13.2-wip
 
+- Emit a GitHub Actions deprecation warning from `.github/workflows/publish.yaml` and `bin/firehose.dart`.
 - Accept an empty `check`, `warn_on` or `fail_on` list in `bin/health.dart`,
   which `health.yaml` passes for an empty input such as `warn_on: ""`,
   instead of failing with `"" is not an allowed value`
