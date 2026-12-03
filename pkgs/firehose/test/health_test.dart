@@ -247,6 +247,87 @@ environment:
       contains('"typo" is not an allowed value for option "--warn_on".'),
     );
   });
+
+  test(
+    'Breaking check requires major bump for breaking changes on -wip versions',
+    () async {
+      final tempDir = Directory.systemTemp.createTempSync();
+      addTearDown(() => tempDir.deleteSync(recursive: true));
+
+      final oldPkg = Directory(p.join(tempDir.path, 'old', 'my_pkg'))
+        ..createSync(recursive: true);
+      File(p.join(oldPkg.path, 'pubspec.yaml')).writeAsStringSync('''
+name: my_pkg
+description: Test package.
+version: 1.0.0
+environment:
+  sdk: ^3.5.0
+''');
+      Directory(p.join(oldPkg.path, 'lib')).createSync();
+      File(p.join(oldPkg.path, 'lib', 'my_pkg.dart'))
+          .writeAsStringSync('void greet() {}\n');
+
+      final newRepo = Directory(p.join(tempDir.path, 'new'))..createSync();
+      final newPkg = Directory(p.join(newRepo.path, 'pkgs', 'my_pkg'))
+        ..createSync(recursive: true);
+      Directory(p.join(newPkg.path, 'lib')).createSync();
+      File(p.join(newPkg.path, 'lib', 'my_pkg.dart'))
+          .writeAsStringSync('void greet(String name) {}\n');
+
+      Future<String> runBreakingCheck(String version) async {
+        File(p.join(newPkg.path, 'pubspec.yaml')).writeAsStringSync('''
+name: my_pkg
+description: Test package.
+version: $version
+environment:
+  sdk: ^3.5.0
+''');
+        final commentPath =
+            p.join(tempDir.path, 'comment_breaking_$version.md');
+        await FakeHealth(
+          newRepo,
+          Check.breaking,
+          [],
+          [],
+          false,
+          [],
+          const {},
+          [],
+          LocalGithubApi(
+            prLabels: [],
+            files: [
+              GitFile(
+                'pkgs/my_pkg/lib/my_pkg.dart',
+                FileStatus.modified,
+                newRepo,
+              ),
+            ],
+          ),
+          [],
+          comment: commentPath,
+          log: printOnFailure,
+          currentVersionOfPackage: (_) => oldPkg.path,
+        ).healthCheck();
+        return File(commentPath).readAsStringSync();
+      }
+
+      final minorWipComment = await runBreakingCheck('1.1.0-wip');
+      expect(minorWipComment,
+          contains('<strong>Breaking changes</strong> :warning:'));
+      expect(minorWipComment,
+          contains('|my_pkg|Breaking|1.0.0|1.1.0-wip|**2.0.0**'));
+      expect(minorWipComment, contains('|:warning:|'));
+
+      final majorWipComment = await runBreakingCheck('2.0.0-wip');
+      expect(majorWipComment,
+          contains('<strong>Breaking changes</strong> :heavy_check_mark:'));
+      expect(
+          majorWipComment,
+          contains(
+              '|my_pkg|Breaking|1.0.0|2.0.0-wip|2.0.0|:heavy_check_mark:|'));
+    },
+    timeout: const Timeout(Duration(minutes: 2)),
+  );
 }
 
 Future<void> checkGolden(
@@ -287,6 +368,8 @@ Future<void> checkGolden(
 }
 
 class FakeHealth extends Health {
+  final String Function(Package)? _currentVersionOfPackage;
+
   FakeHealth(
     super.directory,
     super.check,
@@ -302,10 +385,13 @@ class FakeHealth extends Health {
     super.comment,
     super.tagPrefix,
     super.log,
-  }) : super(healthYamlNames: {'my_health.yaml'});
+    String Function(Package)? currentVersionOfPackage,
+  })  : _currentVersionOfPackage = currentVersionOfPackage,
+        super(healthYamlNames: {'my_health.yaml'});
 
   @override
   String getCurrentVersionOfPackage(Package package) =>
+      _currentVersionOfPackage?.call(package) ??
       p.join('../base_test_repo/pkgs', package.name);
 
   @override
