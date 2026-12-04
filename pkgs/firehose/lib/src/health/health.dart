@@ -340,7 +340,7 @@ ${changeForPackage.entries.map((e) => '|${e.key.name}|${e.value.toMarkdownRow()}
           'dart_apitool:main',
           'diff',
           '--no-check-sdk-version',
-          '--no-ignore-prerelease',
+          '--ignore-prerelease',
           ...['--old', getCurrentVersionOfPackage(package)],
           ...['--new', absolutePath],
           ...['--report-format', 'json'],

@@ -1,5 +1,7 @@
 ## 0.13.2-wip
 
+- Check breaking changes against the target version for prerelease (`-wip`)
+  versions instead of passing `--no-ignore-prerelease` to `dart_apitool`.
 - Accept an empty `check`, `warn_on` or `fail_on` list in `bin/health.dart`,
   which `health.yaml` passes for an empty input such as `warn_on: ""`,
   instead of failing with `"" is not an allowed value`
