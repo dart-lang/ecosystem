@@ -26,7 +26,7 @@ const dart_apitoolHash = '817f034367c1343fc25b45ee9ef3e75031fcee9a';
 
 /// To allow easier searching for the package name
 // ignore: constant_identifier_names
-const dependency_validatorHash = '52f142e104371eab25d56cafef127ee53b715d22';
+const dependency_validatorHash = '82f5c8ce1c32d926a9609020d56e2d7b61c6e586';
 
 enum Check {
   publish('Publish', 'publish'),

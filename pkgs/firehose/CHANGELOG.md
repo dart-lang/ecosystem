@@ -1,5 +1,8 @@
 ## 0.13.2-wip
 
+- Bump `dependency_validator` to 5.1.1 (`82f5c8ce1c32d926a9609020d56e2d7b61c6e586`)
+  so the `unused-dependencies` check treats `hook/` as a public directory,
+  ignores nested packages, and supports workspace globs.
 - Check breaking changes against the target version for prerelease (`-wip`)
   versions instead of passing `--no-ignore-prerelease` to `dart_apitool`.
 - Accept an empty `check`, `warn_on` or `fail_on` list in `bin/health.dart`,
