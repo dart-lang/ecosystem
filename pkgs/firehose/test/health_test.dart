@@ -342,6 +342,7 @@ Future<void> checkGolden(
   final tempDir = Directory.systemTemp.createTempSync();
   addTearDown(() => tempDir.deleteSync(recursive: true));
   final commentPath = p.join(tempDir.path, 'comment_${check.displayName}.md');
+  final logs = <String>[];
   await FakeHealth(
     directory,
     check,
@@ -355,8 +356,12 @@ Future<void> checkGolden(
     flutterPackages,
     base: Directory(p.join('test_data', 'base_test_repo')),
     comment: commentPath,
-    log: printOnFailure,
+    log: logs.add,
   ).healthCheck();
+  printOnFailure(logs.join('\n'));
+  if (check == Check.changelog && suffix.isEmpty) {
+    expect(logs.join('\n'), contains('skip-changelog-check'));
+  }
   final comment = await File(commentPath).readAsString();
   final goldenFile = File(
       p.join('test_data', 'golden', 'comment_${check.displayName}$suffix.md'));

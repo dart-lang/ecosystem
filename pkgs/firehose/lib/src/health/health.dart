@@ -140,7 +140,8 @@ class Health {
     log('Checking for $checkName');
     final prLabels = github.prLabels;
     print('PR Labels are $prLabels');
-    if (!prLabels.contains('skip-$checkName-check')) {
+    final skipLabel = 'skip-$checkName-check';
+    if (!prLabels.contains(skipLabel)) {
       final firstResult = await checkFor(check)();
       final HealthCheckResult finalResult;
       if (warnOn.contains(check.displayName) &&
@@ -153,6 +154,9 @@ class Health {
         finalResult = firstResult;
       }
       await writeInComment(github, finalResult);
+      if (finalResult.severity == Severity.error) {
+        log('To skip this check, add the $skipLabel label to the PR.');
+      }
       final severity = finalResult.severity.name.toUpperCase();
       log('\n\n$severity: $checkName done.\n\n');
     } else {
