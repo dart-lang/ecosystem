@@ -334,6 +334,91 @@ environment:
         Result.alreadyPublishedMessage,
       );
     });
+
+    test(
+        'matches pub publish --dry-run warning handling to publish.yml '
+        'ignore-warnings', () async {
+      final pkgDir = Directory.systemTemp.createTempSync('firehose_warnings_');
+      addTearDown(() => pkgDir.deleteSync(recursive: true));
+      // Valid package except missing README.md, which produces a pub publish
+      // warning (not a hard error).
+      File('${pkgDir.path}/pubspec.yaml').writeAsStringSync('''
+name: warn_pkg
+description: >-
+  A test package with a long enough description to avoid unrelated warnings.
+version: 1.0.0
+repository: https://github.com/test_owner/test_repo
+environment:
+  sdk: ^3.0.0
+''');
+      File('${pkgDir.path}/CHANGELOG.md').writeAsStringSync('''
+## 1.0.0
+
+- Initial release.
+''');
+      File('${pkgDir.path}/LICENSE').writeAsStringSync('''
+Copyright 2026 The Dart Authors. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+''');
+
+      final firehose = Firehose(pkgDir, false, []);
+      final pub = _FakePub(publishedVersions: {});
+      final githubWithLabel = LocalGithubApi(
+        prLabels: ['publish-ignore-warnings'],
+        files: [
+          GitFile('pubspec.yaml', FileStatus.modified, pkgDir),
+        ],
+      );
+
+      // Without ignore-warnings: true in publish.yml, warnings fail even if
+      // the PR has the publish-ignore-warnings label.
+      final failedResults = await firehose.verify(githubWithLabel, pub: pub);
+      expect(failedResults.results.single.severity, Severity.error);
+      expect(
+        failedResults.results.single.message,
+        contains('ignore-warnings: true'),
+      );
+
+      // With ignore-warnings: true in publish.yml, warnings are ignored via
+      // `--ignore-warnings`.
+      final workflowFile = File('${pkgDir.path}/.github/workflows/publish.yaml')
+        ..createSync(recursive: true);
+      workflowFile.writeAsStringSync('''
+name: Publish
+on:
+  push:
+    tags: [ 'v[0-9]+.[0-9]+.[0-9]+' ]
+jobs:
+  publish:
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1.9.0
+    with:
+      ignore-warnings: true
+''');
+      final passedResults = await firehose.verify(
+        LocalGithubApi(
+          prLabels: [],
+          files: [GitFile('pubspec.yaml', FileStatus.modified, pkgDir)],
+        ),
+        pub: pub,
+      );
+      expect(passedResults.results.single.severity, Severity.success);
+
+      // Hard validation errors still fail even with ignore-warnings: true.
+      File('${pkgDir.path}/LICENSE').deleteSync();
+      final hardErrorResults = await firehose.verify(
+        LocalGithubApi(
+          prLabels: [],
+          files: [GitFile('pubspec.yaml', FileStatus.modified, pkgDir)],
+        ),
+        pub: pub,
+      );
+      expect(hardErrorResults.results.single.severity, Severity.error);
+      expect(
+        hardErrorResults.results.single.message,
+        'pub publish dry-run failed',
+      );
+    });
   });
 
   group('bin/comment.dart CLI', () {
