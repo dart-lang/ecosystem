@@ -39,7 +39,7 @@ For PRs, the `publish` check in `health.yaml`:
 
 - determines repo packages
 - validates that the changelog version equals the pubspec version (and that modified packages do not reuse an already-published version)
-- performs a `dart pub publish --dry-run`
+- performs a `dart pub publish --dry-run` (passing `--ignore-warnings` when the matching `dart-lang/setup-dart/.github/workflows/publish.yml` workflow sets `ignore-warnings: true`)
 - posts a summary table with post-merge GitHub release creation links (via `post_summaries.yaml`)
 
 ### Mono-repos

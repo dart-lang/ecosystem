@@ -172,6 +172,20 @@ environment:
 ''');
     File(p.join(singlePkgDir.path, 'LICENSE'))
         .writeAsStringSync('BSD 3-Clause License');
+    final workflowFile =
+        File(p.join(singlePkgDir.path, '.github', 'workflows', 'publish.yaml'))
+          ..createSync(recursive: true);
+    workflowFile.writeAsStringSync('''
+name: Publish
+on:
+  push:
+    tags: [ 'v[0-9]+.[0-9]+.[0-9]+' ]
+jobs:
+  publish:
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@v1
+    with:
+      ignore-warnings: true
+''');
 
     final commentPath = p.join(singlePkgDir.path, 'comment_publish.md');
     final logs = <String>[];
@@ -185,7 +199,7 @@ environment:
       const {},
       [],
       LocalGithubApi(
-        prLabels: ['publish-ignore-warnings'],
+        prLabels: [],
         files: [
           GitFile('pubspec.yaml', FileStatus.modified, singlePkgDir),
         ],

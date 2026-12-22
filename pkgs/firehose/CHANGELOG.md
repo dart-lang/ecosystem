@@ -1,5 +1,11 @@
 ## 0.13.2-wip
 
+- Align `publish` dry-run warning handling with `dart-lang/setup-dart`'s
+  `publish.yml` workflow: detect `ignore-warnings: true` from `.github/workflows/`
+  and pass `--ignore-warnings` to `dart pub publish --dry-run` instead of
+  ignoring all dry-run failures when the `publish-ignore-warnings` PR label is
+  present.
+
 - Bump `dependency_validator` to 5.1.1 (`82f5c8ce1c32d926a9609020d56e2d7b61c6e586`)
   so the `unused-dependencies` check treats `hook/` as a public directory,
   ignores nested packages, and supports workspace globs.

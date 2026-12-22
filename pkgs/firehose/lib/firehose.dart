@@ -10,6 +10,7 @@ import 'package:path/path.dart' as path;
 
 import 'src/github.dart';
 import 'src/pub.dart';
+import 'src/publish_workflow.dart';
 import 'src/repo.dart';
 import 'src/utils.dart';
 
@@ -238,20 +239,20 @@ Saving existing comment id $existingCommentId to file ${idFile.path}''');
       );
     }
 
-    const preReleaseText =
-        'consider publishing the package as a pre-release instead';
+    final ignoreWarnings = publishWorkflowIgnoresWarnings(repo, package);
+    final result = await _runPublish(
+      package,
+      dryRun: true,
+      force: false,
+      ignoreWarnings: ignoreWarnings,
+    );
 
-    final result = await _runPublish(package, dryRun: true, force: false);
-
-    final hasPreReleaseText = result.stdout.contains(preReleaseText);
-    final hasWarningsLabel = github.prLabels.contains(_ignoreWarningsLabel);
-    final ignoreWarnings = hasPreReleaseText || hasWarningsLabel;
-
-    if (result.code != 0 && !ignoreWarnings) {
+    if (result.code != 0) {
       exitCode = result.code;
-      final message =
-          'pub publish dry-run failed; add the `$_ignoreWarningsLabel` '
-          'label to ignore';
+      final message = ignoreWarnings
+          ? 'pub publish dry-run failed'
+          : 'pub publish dry-run failed; set `ignore-warnings: true` in the '
+              'publish workflow to ignore warnings';
       github.notice(message: message);
       return Result.fail(package, message, isAffected: isAffected);
     }
@@ -376,6 +377,7 @@ Saving existing comment id $existingCommentId to file ${idFile.path}''');
     Package package, {
     required bool dryRun,
     required bool force,
+    bool ignoreWarnings = false,
   }) async {
     String command;
     if (useFlutter) {
@@ -385,7 +387,13 @@ Saving existing comment id $existingCommentId to file ${idFile.path}''');
     }
     return await runCommand(
       command,
-      args: ['pub', 'publish', if (dryRun) '--dry-run', if (force) '--force'],
+      args: [
+        'pub',
+        'publish',
+        if (dryRun) '--dry-run',
+        if (ignoreWarnings) '--ignore-warnings',
+        if (force) '--force',
+      ],
       cwd: package.directory,
     );
   }
