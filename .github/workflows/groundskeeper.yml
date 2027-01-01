@@ -64,7 +64,7 @@ jobs:
     steps:
       - name: Generate Dart Bot Token
         id: generate-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
         with:
           client-id: ${{ vars.ECOSYSTEM_BOT_CLIENT_ID }}
           private-key: ${{ secrets.ECOSYSTEM_BOT_PRIVATE_KEY }}
@@ -84,13 +84,13 @@ jobs:
           path: .github/ecosystem-helper
           persist-credentials: false
 
-      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         if: ${{ inputs.use-flutter }}
         with:
           channel: ${{ inputs.sdk == 'dev' && 'master' || inputs.sdk }}
           cache: true
 
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         if: ${{ !inputs.use-flutter }}
         with:
           sdk: ${{ inputs.sdk }}
