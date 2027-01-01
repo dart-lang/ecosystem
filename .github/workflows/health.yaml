@@ -386,7 +386,10 @@ jobs:
         with:
           path: single-comments
 
-      - run: ls -R single-comments
+      - run: |
+          # download-artifact creates no directory when all checks are skipped.
+          mkdir -p single-comments
+          ls -R single-comments
 
       - name: Find Comment
         id: fc
